@@ -77,7 +77,7 @@ endif()
 
 if (USE_QT6)
     if (MELONDS_MOBILE)
-        find_package(Qt6 6.9 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets REQUIRED)
+        find_package(Qt6 6.9 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets REQUIRED NO_CMAKE_FIND_ROOT_PATH)
     else()
         find_package(Qt6 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets Svg REQUIRED)
     endif()

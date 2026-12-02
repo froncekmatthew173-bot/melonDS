@@ -1,5 +1,4 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 5c0aeff..9614c19 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -261,7 +261,7 @@ endif()
@@ -11,3 +10,16 @@ index 5c0aeff..9614c19 100644
    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/faad2.pc"
      DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
  
+@@ -267,6 +267,11 @@ if(1)
++  if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
++    set(FAAD_INSTALL_TARGETS faad faad_drm)
++  else()
++    set(FAAD_INSTALL_TARGETS faad faad_cli faad_drm)
++  endif()
+   install(
+-    TARGETS faad faad_cli faad_drm
++    TARGETS ${FAAD_INSTALL_TARGETS}
+     ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+     LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+   )
