@@ -1293,6 +1293,8 @@ std::optional<WindowInfo> ScreenPanelGL::getWindowInfo()
     #elif defined(__APPLE__)
     wi.type = WindowInfo::Type::MacOS;
     wi.window_handle = reinterpret_cast<void*>(winId());
+    #elif defined(__ANDROID__)
+    return std::nullopt;
     #else
     const QString platform_name = QGuiApplication::platformName();
 
