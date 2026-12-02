@@ -866,12 +866,14 @@ void EmuThread::updateRenderer()
             case renderer3D_Software:
                 nds->SetRenderer(std::make_unique<SoftRenderer>(*nds));
                 break;
+#ifdef OGLRENDERER_ENABLED
             case renderer3D_OpenGL:
                 nds->SetRenderer(std::make_unique<GLRenderer>(*nds, false));
                 break;
             case renderer3D_OpenGLCompute:
                 nds->SetRenderer(std::make_unique<GLRenderer>(*nds, true));
                 break;
+#endif
             default: __builtin_unreachable();
         }
     }
