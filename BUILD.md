@@ -76,7 +76,7 @@ If you want an app bundle that can be distributed to other computers without nee
 ## Android and iOS
 Mobile builds use the Qt 6 frontend with the software renderer and on-screen DS controls. DS stylus input remains available on the emulated touch screen, and SDL physical controllers continue to work.
 
-Both platforms require Qt 6.9 or newer with the `qtmultimedia` and `qtsvg` modules, CMake, Ninja, and vcpkg dependencies. The mobile presets use vcpkg for native dependencies but use Qt binaries from the official Qt SDK. Set `QT_HOST_PATH` to the host Qt tools directory and the platform Qt prefix to the target Qt installation.
+Both platforms require Qt 6.9 or newer with the `qtmultimedia` module, CMake, Ninja, and vcpkg dependencies. The mobile presets use vcpkg for native dependencies but use Qt binaries from the official Qt SDK. Set `QT_HOST_PATH` to the host Qt tools directory and the platform Qt prefix to the target Qt installation.
 
 ### Android
 Install the Android SDK and a Qt-compatible NDK, then set `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME`, `QT_HOST_PATH`, and `QT_ANDROID_PREFIX`. For example, `QT_ANDROID_PREFIX` should point to Qt's `android_arm64_v8a` directory.

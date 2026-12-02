@@ -38,7 +38,7 @@ jobs:
           host: all_os
           target: android
           arch: android_arm64_v8a
-          modules: qtmultimedia qtsvg
+          modules: qtmultimedia
       - name: Set Qt paths
         run: |
           echo "QT_ANDROID_PREFIX=$QT_ROOT_DIR" >> "$GITHUB_ENV"
@@ -67,7 +67,7 @@ jobs:
           host: mac
           target: ios
           arch: ios
-          modules: qtmultimedia qtsvg
+          modules: qtmultimedia
       - name: Set Qt paths
         run: |
           echo "QT_IOS_PREFIX=$QT_ROOT_DIR" >> "$GITHUB_ENV"
