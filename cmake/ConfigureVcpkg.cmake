@@ -37,7 +37,7 @@ endif()
 option(USE_QT6 "Use Qt 6 instead of Qt 5" ON)
 
 # Since the Linux build pulls in glib anyway, we can just use upstream libslirp
-if (UNIX AND NOT APPLE AND NOT ANDROID)
+if (UNIX AND NOT APPLE AND NOT ANDROID AND NOT ANDROID_ABI)
     option(USE_SYSTEM_LIBSLIRP "Use system libslirp instead of the bundled version" ON)
 endif()
 
