@@ -42,7 +42,7 @@ jobs:
       - name: Set Qt paths
         run: |
           echo "QT_ANDROID_PREFIX=$QT_ROOT_DIR" >> "$GITHUB_ENV"
-          echo "QT_HOST_PATH=$(dirname "$QT_ROOT_DIR")/linux_gcc_64" >> "$GITHUB_ENV"
+          echo "QT_HOST_PATH=$(dirname "$QT_ROOT_DIR")/gcc_64" >> "$GITHUB_ENV"
       - name: Configure and build APK
         run: |
           cmake --preset release-android-arm64
