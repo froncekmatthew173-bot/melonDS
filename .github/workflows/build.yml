@@ -258,7 +258,6 @@ jobs:
       - name: Set Qt paths
         run: |
           echo "QT_IOS_PREFIX=$QT_ROOT_DIR" >> "$GITHUB_ENV"
-          echo "QT_HOST_PATH=$(dirname "$QT_ROOT_DIR")/clang_64" >> "$GITHUB_ENV"
       - name: Configure and build app bundle
         run: |
           cmake --preset release-ios-arm64
