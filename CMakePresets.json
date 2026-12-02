@@ -61,6 +61,7 @@
         "Qt6_DIR": "$env{QT_ANDROID_PREFIX}/lib/cmake/Qt6",
         "QT_HOST_PATH": "$env{QT_HOST_PATH}",
         "QT_ANDROID_SDK_ROOT": "$env{ANDROID_SDK_ROOT}",
+        "ANDROID_SDK_ROOT": "$env{ANDROID_SDK_ROOT}",
         "QT_ANDROID_NDK_ROOT": "$env{ANDROID_NDK_HOME}"
       }
     },
