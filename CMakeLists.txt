@@ -68,8 +68,12 @@ if (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
 endif()
 option(MELONDS_MOBILE "Enable the mobile UI and platform settings" ${MELONDS_MOBILE_DEFAULT})
 
-cmake_dependent_option(ENABLE_JIT "Enable JIT recompiler" ON
-    "ARCHITECTURE STREQUAL x86_64 OR (ARCHITECTURE STREQUAL ARM64 AND NOT CMAKE_SYSTEM_NAME STREQUAL iOS)" OFF)
+if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    cmake_dependent_option(ENABLE_JIT "Enable JIT recompiler" ON "FALSE" OFF)
+else()
+    cmake_dependent_option(ENABLE_JIT "Enable JIT recompiler" ON
+        "ARCHITECTURE STREQUAL x86_64 OR ARCHITECTURE STREQUAL ARM64" OFF)
+endif()
 cmake_dependent_option(ENABLE_JIT_PROFILING "Enable JIT profiling with VTune" OFF "ENABLE_JIT" OFF)
 if (MELONDS_MOBILE)
     set(ENABLE_OGLRENDERER_DEFAULT OFF)

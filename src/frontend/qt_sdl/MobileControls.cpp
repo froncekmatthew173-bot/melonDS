@@ -52,7 +52,7 @@ MobileControls::MobileControls(EmuInstance* instance, QWidget* parent)
     auto* centerButtons = new QGridLayout;
     centerButtons->setSpacing(4);
     addButton("Select", VirtualButton::Select, centerButtons, 0, 0);
-    addButton("Start", VirtualButton::Start, centerButtons, 0, 1);
+    addButton("Start", VirtualButton::Start, centerButtons, 1, 0);
     centerLayout->addLayout(centerButtons);
     centerLayout->addStretch();
     controlsLayout->addLayout(centerLayout, 1);
@@ -74,11 +74,11 @@ MobileControls::MobileControls(EmuInstance* instance, QWidget* parent)
 
     setStyleSheet(
         "QToolButton {"
-        "  min-width: 46px; min-height: 46px;"
+        "  min-width: 44px; min-height: 44px;"
         "  color: white; font-weight: bold;"
         "  background-color: rgba(49, 53, 46, 190);"
         "  border: 1px solid rgba(255, 255, 255, 100);"
-        "  border-radius: 23px;"
+        "  border-radius: 22px;"
         "}"
         "QToolButton:pressed { background-color: rgba(92, 145, 59, 230); }"
     );
@@ -102,7 +102,7 @@ QToolButton* MobileControls::addButton(const QString& label, VirtualButton butto
     auto* toolButton = new QToolButton(this);
     toolButton->setText(label);
     toolButton->setAutoRepeat(false);
-    toolButton->setMinimumSize(46, 46);
+    toolButton->setMinimumSize(44, 44);
     connect(toolButton, &QToolButton::pressed, this,
             [this, button] { emuInstance->setVirtualButton(button, true); });
     connect(toolButton, &QToolButton::released, this,

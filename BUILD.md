@@ -83,7 +83,7 @@ Install the Android SDK and a Qt-compatible NDK, then set `ANDROID_SDK_ROOT`, `A
 
 ```bash
 cmake --preset release-android-arm64
-cmake --build --preset release-android-arm64
+cmake --build --preset release-android-arm64 --target apk
 ```
 
 The resulting APK is generated in `build/release-android-arm64`. The Android preset targets ARM64 devices and API level 26 or newer.
@@ -104,3 +104,4 @@ melonDS provides a Nix flake with support for both macOS and Linux. The [Nix pac
 
 * To run melonDS, just type `nix run github:melonDS-emu/melonDS`.
 * To get a shell for development, clone the melonDS repository and type `nix develop` in its directory.
+* The flake currently packages desktop builds; use the Qt SDK and CMake presets above for Android and iOS.

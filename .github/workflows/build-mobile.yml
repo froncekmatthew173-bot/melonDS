@@ -44,7 +44,7 @@ jobs:
       - name: Configure and build APK
         run: |
           cmake --preset release-android-arm64
-          cmake --build --preset release-android-arm64 --parallel 2
+          cmake --build --preset release-android-arm64 --target apk --parallel 2
       - uses: actions/upload-artifact@v7
         with:
           name: melonDS-android-arm64

@@ -267,7 +267,12 @@
     {
       "name": "release-ios-arm64",
       "configurePreset": "release-ios-arm64",
-      "displayName": "iOS Release (ARM64)"
+      "displayName": "iOS Release (ARM64)",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
     }
   ]
 }

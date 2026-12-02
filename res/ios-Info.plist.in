@@ -6,6 +6,8 @@
     <string>melonDS</string>
     <key>CFBundleIdentifier</key>
     <string>net.kuribo64.melonDS</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
     <key>CFBundleName</key>
     <string>melonDS</string>
     <key>CFBundleDisplayName</key>
@@ -18,6 +20,19 @@
     <string>@melonDS_VERSION@</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>MinimumOSVersion</key>
+    <string>@CMAKE_OSX_DEPLOYMENT_TARGET@</string>
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+        <integer>2</integer>
+    </array>
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>arm64</string>
+    </array>
+    <key>UILaunchScreen</key>
+    <dict/>
     <key>NSMicrophoneUsageDescription</key>
     <string>Microphone access is used for the emulated Nintendo DS microphone.</string>
     <key>NSCameraUsageDescription</key>
@@ -67,6 +82,16 @@
                     <string>ids</string>
                     <string>gba</string>
                     <string>agb</string>
+                    <string>nds.zst</string>
+                    <string>srl.zst</string>
+                    <string>dsi.zst</string>
+                    <string>ids.zst</string>
+                    <string>gba.zst</string>
+                    <string>agb.zst</string>
+                    <string>zip</string>
+                    <string>7z</string>
+                    <string>rar</string>
+                    <string>tar</string>
                 </array>
             </dict>
         </dict>
