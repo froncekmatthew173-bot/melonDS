@@ -282,7 +282,9 @@ int main(int argc, char** argv)
     for (int i = 0; i < kMaxEmuInstances; i++)
         emuInstances[i] = nullptr;
 
+#ifndef MELONDS_MOBILE
     qputenv("QT_SCALE_FACTOR", "1");
+#endif
 
 #if defined(_WIN32)
 #if QT_VERSION_MAJOR == 6
@@ -360,8 +362,10 @@ int main(int argc, char** argv)
 
     SDL_JoystickEventState(SDL_ENABLE);
 
+#ifndef MELONDS_MOBILE
     SDL_InitSubSystem(SDL_INIT_VIDEO);
     SDL_EnableScreenSaver(); SDL_DisableScreenSaver();
+#endif
 
     if (!Config::Load())
         QMessageBox::critical(nullptr,

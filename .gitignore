@@ -12,6 +12,12 @@ cmake-build-debug
 compile_commands.json
 .idea
 .cache
+android-build/
+ios-build/
+*.apk
+*.aab
+*.ipa
+.gradle/
 
 *.exe
 

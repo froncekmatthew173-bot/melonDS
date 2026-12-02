@@ -2,6 +2,10 @@
 
 Please follow a style as documented here. Note that this guide was not always enforced, so some parts of the code violate it.
 
+## Mobile builds
+
+The Android and iOS targets use Qt 6.9+ and are built with the `release-android-arm64` and `release-ios-arm64` CMake presets. Android builds need the Android SDK/NDK; iOS builds need macOS and Xcode. See [BUILD.md](./BUILD.md) for setup details. Mobile-specific changes should be checked on a device or simulator when possible, especially touch controls, file import, and app lifecycle handling.
+
 Files should use 4 spaces for indentation.
 
 ```c++

@@ -73,6 +73,31 @@ If everything went well, melonDS.app should now be in the `build` directory.
 If you want an app bundle that can be distributed to other computers without needing to install dependencies through Homebrew, you can additionally run `
 ../tools/mac-libs.rb .` after the build is completed, or add `-DMACOS_BUNDLE_LIBS=ON` to the first CMake command.
 
+## Android and iOS
+Mobile builds use the Qt 6 frontend with the software renderer and on-screen DS controls. DS stylus input remains available on the emulated touch screen, and SDL physical controllers continue to work.
+
+Both platforms require Qt 6.9 or newer with the `qtmultimedia` and `qtsvg` modules, CMake, Ninja, and vcpkg dependencies. The mobile presets use vcpkg for native dependencies but use Qt binaries from the official Qt SDK. Set `QT_HOST_PATH` to the host Qt tools directory and the platform Qt prefix to the target Qt installation.
+
+### Android
+Install the Android SDK and a Qt-compatible NDK, then set `ANDROID_SDK_ROOT`, `ANDROID_NDK_HOME`, `QT_HOST_PATH`, and `QT_ANDROID_PREFIX`. For example, `QT_ANDROID_PREFIX` should point to Qt's `android_arm64_v8a` directory.
+
+```bash
+cmake --preset release-android-arm64
+cmake --build --preset release-android-arm64
+```
+
+The resulting APK is generated in `build/release-android-arm64`. The Android preset targets ARM64 devices and API level 26 or newer.
+
+### iOS
+On macOS, install Xcode and Qt for iOS, then set `QT_HOST_PATH` and `QT_IOS_PREFIX` to the host tools and iOS Qt installation directories.
+
+```bash
+cmake --preset release-ios-arm64
+cmake --build --preset release-ios-arm64 --config Release
+```
+
+This produces an unsigned iOS app bundle. Installing on a device or distributing through the App Store requires appropriate Apple signing and provisioning.
+
 ## Nix (macOS/Linux)
 
 melonDS provides a Nix flake with support for both macOS and Linux. The [Nix package manager](https://nixos.org) needs to be installed to use it.

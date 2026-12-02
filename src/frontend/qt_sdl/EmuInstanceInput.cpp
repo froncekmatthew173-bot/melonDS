@@ -84,6 +84,7 @@ void EmuInstance::inputInit()
 
     keyInputMask = 0xFFF;
     joyInputMask = 0xFFF;
+    virtualInputMask = 0xFFF;
     inputMask = 0xFFF;
 
     keyHotkeyMask = 0;
@@ -359,6 +360,7 @@ void EmuInstance::keyReleaseAll()
 {
     keyInputMask = 0xFFF;
     keyHotkeyMask = 0;
+    releaseVirtualButtons();
 }
 
 bool EmuInstance::joystickButtonDown(int val)
@@ -443,7 +445,7 @@ void EmuInstance::inputProcess()
                 joyInputMask &= ~(1 << i);
     }
 
-    inputMask = keyInputMask & joyInputMask;
+    inputMask = keyInputMask & joyInputMask & virtualInputMask;
 
     joyHotkeyMask = 0;
     if (joystick)
@@ -470,4 +472,22 @@ void EmuInstance::touchScreen(int x, int y)
 void EmuInstance::releaseScreen()
 {
     isTouching = false;
+}
+
+void EmuInstance::setVirtualButton(VirtualButton button, bool down)
+{
+    const melonDS::u32 mask = 1u << static_cast<unsigned int>(button);
+    SDL_LockMutex(joyMutex.get());
+    if (down)
+        virtualInputMask &= ~mask;
+    else
+        virtualInputMask |= mask;
+    SDL_UnlockMutex(joyMutex.get());
+}
+
+void EmuInstance::releaseVirtualButtons()
+{
+    SDL_LockMutex(joyMutex.get());
+    virtualInputMask = 0xFFF;
+    SDL_UnlockMutex(joyMutex.get());
 }

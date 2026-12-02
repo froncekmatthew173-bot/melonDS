@@ -41,6 +41,8 @@
 #include <QVector>
 #include <QCommandLineParser>
 #include <QDesktopServices>
+#include <QVBoxLayout>
+#include <QToolBar>
 
 #include "main.h"
 #include "CheatsDialog.h"
@@ -74,6 +76,9 @@
 #include "CameraManager.h"
 #include "Window.h"
 #include "AboutDialog.h"
+#ifdef MELONDS_MOBILE
+#include "MobileControls.h"
+#endif
 
 using namespace melonDS;
 
@@ -636,6 +641,17 @@ MainWindow::MainWindow(int id, EmuInstance* inst, QWidget* parent) :
 
         setMenuBar(menubar);
 
+#ifdef MELONDS_MOBILE
+        QToolBar* mobileToolbar = addToolBar("Emulator");
+        mobileToolbar->setMovable(false);
+        mobileToolbar->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        mobileToolbar->addAction(actOpenROM);
+        mobileToolbar->addSeparator();
+        mobileToolbar->addAction(actPause);
+        mobileToolbar->addAction(actReset);
+        mobileToolbar->addAction(actStop);
+#endif
+
         if (localCfg.GetString("Firmware.Username") == "Arisotura")
             actMPNewInstance->setText("Fart");
     }
@@ -814,8 +830,14 @@ void MainWindow::createScreenPanel()
     panel = nullptr;
     if (oldpanel) delete oldpanel;
 
+#ifdef MELONDS_MOBILE
+    hasOGL = false;
+    globalCfg.SetBool("Screen.UseGL", false);
+    globalCfg.SetInt("3D.Renderer", renderer3D_Software);
+#else
     hasOGL = globalCfg.GetBool("Screen.UseGL") ||
             (globalCfg.GetInt("3D.Renderer") != renderer3D_Software);
+#endif
 
     if (hasOGL)
     {
@@ -852,7 +874,17 @@ void MainWindow::createScreenPanel()
         panel = panelNative;
         panel->show();
     }
+#ifdef MELONDS_MOBILE
+    auto* centralWidget = new QWidget(this);
+    auto* centralLayout = new QVBoxLayout(centralWidget);
+    centralLayout->setContentsMargins(0, 0, 0, 0);
+    centralLayout->setSpacing(0);
+    centralLayout->addWidget(panel, 1);
+    centralLayout->addWidget(new MobileControls(emuInstance, centralWidget), 0);
+    setCentralWidget(centralWidget);
+#else
     setCentralWidget(panel);
+#endif
 
     if (hasMenu)
         actScreenFiltering->setEnabled(hasOGL);

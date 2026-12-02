@@ -59,6 +59,22 @@ enum
     HK_MAX
 };
 
+enum class VirtualButton : unsigned int
+{
+    A = 0,
+    B,
+    Select,
+    Start,
+    Right,
+    Left,
+    Up,
+    Down,
+    R,
+    L,
+    X,
+    Y
+};
+
 enum
 {
     micInputType_Silence,
@@ -161,6 +177,8 @@ public:
 
     void touchScreen(int x, int y);
     void releaseScreen();
+    void setVirtualButton(VirtualButton button, bool down);
+    void releaseVirtualButtons();
 
     // mic start/stop control from core
     void micStart();
@@ -368,7 +386,7 @@ private:
     static std::shared_ptr<SDL_mutex> joyMutexGlobal;
     std::shared_ptr<SDL_mutex> joyMutex;
 
-    melonDS::u32 keyInputMask, joyInputMask;
+    melonDS::u32 keyInputMask, joyInputMask, virtualInputMask;
     melonDS::u32 keyHotkeyMask, joyHotkeyMask;
     melonDS::u32 hotkeyMask, lastHotkeyMask;
     melonDS::u32 hotkeyPress, hotkeyRelease;

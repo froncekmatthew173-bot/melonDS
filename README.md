@@ -35,6 +35,8 @@ As for the rest, the interface should be pretty straightforward. If you have a q
 ## How to build
 See [BUILD.md](./BUILD.md) for build instructions.
 
+Android and iOS builds use the Qt 6 frontend and provide touch-screen stylus input, virtual DS controls, and support for physical controllers. See the mobile build instructions in [BUILD.md](./BUILD.md).
+
 ## TODO LIST
 
  * better DSi emulation

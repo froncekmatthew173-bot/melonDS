@@ -37,8 +37,13 @@ endif()
 option(USE_QT6 "Use Qt 6 instead of Qt 5" ON)
 
 # Since the Linux build pulls in glib anyway, we can just use upstream libslirp
-if (UNIX AND NOT APPLE)
+if (UNIX AND NOT APPLE AND NOT ANDROID)
     option(USE_SYSTEM_LIBSLIRP "Use system libslirp instead of the bundled version" ON)
+endif()
+
+if (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(VCPKG_MANIFEST_NO_DEFAULT_FEATURES ON CACHE BOOL
+        "Do not build the desktop Qt feature for mobile targets")
 endif()
 
 if (NOT USE_QT6)
@@ -58,7 +63,9 @@ if (USE_RECOMMENDED_TRIPLETS)
 
     set(_CAN_TARGET_AS_HOST OFF)
 
-    if (APPLE)
+    if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(_WANTED_TRIPLET arm64-ios)
+    elseif (APPLE)
         if (NOT CMAKE_OSX_ARCHITECTURES)
             if (_HOST_PROCESSOR STREQUAL arm64)
                 set(CMAKE_OSX_ARCHITECTURES arm64)
@@ -129,7 +136,7 @@ if (USE_RECOMMENDED_TRIPLETS)
         set(_WANTED_TRIPLET "${VCPKG_TARGET_TRIPLET}")
     endif()
 
-    if (APPLE)
+    if (APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         if (_HOST_PROCESSOR MATCHES arm64)
             if (_WANTED_TRIPLET MATCHES "^arm64-osx-")
                 set(_CAN_TARGET_AS_HOST ON)
@@ -145,6 +152,10 @@ if (USE_RECOMMENDED_TRIPLETS)
                 set(VCPKG_HOST_TRIPLET x64-osx-1015-release)
             endif()
         endif()
+    endif()
+
+    if (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set(_CAN_TARGET_AS_HOST OFF)
     endif()
 
     # If host and target triplet differ, vcpkg seems to always assume that the host can't run the target's binaries.

@@ -62,10 +62,25 @@ set(SOURCES_QT_SDL
     NetplayDialog.cpp
 )
 
+if (MELONDS_MOBILE)
+    list(APPEND SOURCES_QT_SDL
+        MobileControls.h
+        MobileControls.cpp
+    )
+endif()
+
 option(USE_QT6 "Use Qt 6 instead of Qt 5" ON)
 
+if (MELONDS_MOBILE AND NOT USE_QT6)
+    message(FATAL_ERROR "Mobile builds require Qt 6")
+endif()
+
 if (USE_QT6)
-    find_package(Qt6 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets Svg REQUIRED)
+    if (MELONDS_MOBILE)
+        find_package(Qt6 6.9 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets Svg REQUIRED)
+    else()
+        find_package(Qt6 COMPONENTS Core Gui Widgets Network Multimedia OpenGL OpenGLWidgets Svg REQUIRED)
+    endif()
     set(QT_LINK_LIBS Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Network Qt6::Multimedia Qt6::OpenGL Qt6::OpenGLWidgets)
 else()
     find_package(Qt5 COMPONENTS Core Gui Widgets Network Multimedia Svg REQUIRED)
@@ -79,7 +94,7 @@ set(CMAKE_AUTORCC ON)
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 
-if (BUILD_STATIC)
+if (BUILD_STATIC AND NOT MELONDS_MOBILE)
     list(APPEND PKG_CONFIG_EXECUTABLE "--static")
 endif()
 
@@ -92,14 +107,33 @@ fix_interface_includes(PkgConfig::SDL2 PkgConfig::LibArchive)
 
 add_compile_definitions(ARCHIVE_SUPPORT_ENABLED)
 
-add_executable(melonDS ${SOURCES_QT_SDL})
+if (MELONDS_MOBILE)
+    qt_add_executable(melonDS MANUAL_FINALIZATION ${SOURCES_QT_SDL})
+else()
+    add_executable(melonDS ${SOURCES_QT_SDL})
+endif()
 
 add_subdirectory("../../net"
     ${CMAKE_BINARY_DIR}/net)
 
 target_link_libraries(melonDS PRIVATE net-utils)
 
-if (WIN32)
+if (ANDROID)
+    set_property(TARGET melonDS PROPERTY
+        QT_ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_SOURCE_DIR}/res/android")
+    set_target_properties(melonDS PROPERTIES
+        QT_ANDROID_APP_NAME "melonDS"
+        QT_ANDROID_APP_ICON "@drawable/melon"
+        QT_ANDROID_PACKAGE_NAME "net.kuribo64.melonDS")
+elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    configure_file("${CMAKE_SOURCE_DIR}/res/ios-Info.plist.in"
+                   "${CMAKE_CURRENT_BINARY_DIR}/ios-Info.plist" @ONLY)
+    set_target_properties(melonDS PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_GUI_IDENTIFIER "net.kuribo64.melonDS"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/ios-Info.plist"
+        OUTPUT_NAME melonDS)
+elseif (WIN32)
     target_link_libraries(melonDS PUBLIC opengl32)
 
     target_sources(melonDS PRIVATE
@@ -112,7 +146,7 @@ if (WIN32)
         set_property(TARGET melonDS PROPERTY AUTORCC_OPTIONS "--no-zstd")
     endif()
 
-    if (BUILD_STATIC)
+    if (BUILD_STATIC AND NOT MELONDS_MOBILE)
         find_package(SDL2 CONFIG COMPONENTS SDL2main)
         if (TARGET SDL2::SDL2main)
             target_link_libraries(melonDS PRIVATE SDL2::SDL2main)
@@ -167,8 +201,11 @@ else()
     add_compile_definitions(QAPPLICATION_CLASS=QApplication)
 endif()
 
+if (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    add_compile_definitions(QAPPLICATION_CLASS=QApplication)
+endif()
 
-if (BUILD_STATIC)
+if (BUILD_STATIC AND NOT MELONDS_MOBILE)
     qt_import_plugins(melonDS INCLUDE Qt::QSvgPlugin)
     if (WIN32 AND USE_QT6)
         qt_import_plugins(melonDS INCLUDE Qt::QModernWindowsStylePlugin)
@@ -229,16 +266,18 @@ if (WIN32)
     endif()
 endif()
 
-if (APPLE)
+if (APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     # Copy icon into the bundle
     set(RESOURCE_FILES "${CMAKE_SOURCE_DIR}/res/melon.icns")
     target_sources(melonDS PUBLIC "${RESOURCE_FILES}")
 
-    set_target_properties(melonDS PROPERTIES
-        MACOSX_BUNDLE true
-        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/res/melon.plist.in
-        OUTPUT_NAME melonDS
-        RESOURCE "${RESOURCE_FILES}")
+    if (NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        set_target_properties(melonDS PROPERTIES
+            MACOSX_BUNDLE true
+            MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/res/melon.plist.in
+            OUTPUT_NAME melonDS
+            RESOURCE "${RESOURCE_FILES}")
+    endif()
 
 
     option(MACOS_BUNDLE_LIBS "Bundle libraries with the app on macOS" OFF)
@@ -254,7 +293,7 @@ if (APPLE)
     endif()
 endif()
 
-if (UNIX AND NOT APPLE)
+if (UNIX AND NOT APPLE AND NOT ANDROID)
     foreach(SIZE 16 32 48 64 128 256)
         install(FILES ${CMAKE_SOURCE_DIR}/res/icon/melon_${SIZE}x${SIZE}.png
             DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/${SIZE}x${SIZE}/apps
@@ -269,7 +308,7 @@ if (UNIX AND NOT APPLE)
             INTERPROCEDURAL_OPTIMIZATION OFF
             INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF)
     endif()
-elseif(APPLE)
+elseif(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     install(TARGETS melonDS BUNDLE DESTINATION "${CMAKE_INSTALL_PREFIX}/Applications")
 endif()
 
@@ -279,4 +318,8 @@ if (ENABLE_OGLRENDERER)
     target_compile_definitions(melonDS PUBLIC OGLRENDERER_ENABLED)
     target_compile_definitions(melonDS PUBLIC MELONDS_GL_HEADER=${MELONDS_GL_HEADER})
     target_compile_definitions(core PUBLIC MELONDS_GL_HEADER=${MELONDS_GL_HEADER})
+endif()
+
+if (MELONDS_MOBILE AND (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS"))
+    qt_finalize_executable(melonDS)
 endif()

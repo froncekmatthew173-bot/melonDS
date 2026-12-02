@@ -62,10 +62,21 @@ detect_architecture("__i386__" x86)
 detect_architecture("__arm__" ARM)
 detect_architecture("__aarch64__" ARM64)
 
+set(MELONDS_MOBILE_DEFAULT OFF)
+if (ANDROID OR CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(MELONDS_MOBILE_DEFAULT ON)
+endif()
+option(MELONDS_MOBILE "Enable the mobile UI and platform settings" ${MELONDS_MOBILE_DEFAULT})
+
 cmake_dependent_option(ENABLE_JIT "Enable JIT recompiler" ON
-    "ARCHITECTURE STREQUAL x86_64 OR ARCHITECTURE STREQUAL ARM64" OFF)
+    "ARCHITECTURE STREQUAL x86_64 OR (ARCHITECTURE STREQUAL ARM64 AND NOT CMAKE_SYSTEM_NAME STREQUAL iOS)" OFF)
 cmake_dependent_option(ENABLE_JIT_PROFILING "Enable JIT profiling with VTune" OFF "ENABLE_JIT" OFF)
-option(ENABLE_OGLRENDERER "Enable OpenGL renderer" ON)
+if (MELONDS_MOBILE)
+    set(ENABLE_OGLRENDERER_DEFAULT OFF)
+else()
+    set(ENABLE_OGLRENDERER_DEFAULT ON)
+endif()
+option(ENABLE_OGLRENDERER "Enable OpenGL renderer" ${ENABLE_OGLRENDERER_DEFAULT})
 
 check_ipo_supported(RESULT IPO_SUPPORTED)
 cmake_dependent_option(ENABLE_LTO_RELEASE "Enable link-time optimizations for release builds" ON "IPO_SUPPORTED" OFF)
@@ -104,6 +115,16 @@ if (ENABLE_GDBSTUB)
 endif()
 
 option(BUILD_QT_SDL "Build Qt/SDL frontend" ON)
+
+if (MELONDS_MOBILE)
+    if (NOT BUILD_QT_SDL)
+        message(FATAL_ERROR "Mobile builds require the Qt/SDL frontend")
+    endif()
+    if (ENABLE_OGLRENDERER)
+        message(FATAL_ERROR "Mobile builds currently require ENABLE_OGLRENDERER=OFF")
+    endif()
+    add_compile_definitions(MELONDS_MOBILE)
+endif()
 
 add_subdirectory(src)
 
