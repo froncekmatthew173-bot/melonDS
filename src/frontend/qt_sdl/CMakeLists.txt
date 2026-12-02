@@ -176,7 +176,7 @@ elseif (APPLE)
         ../duckstation/gl/context_agl.mm
         PROPERTIES COMPILE_OPTIONS "-Wno-deprecated-declarations"
     )
-else()
+elseif (NOT ANDROID)
     find_package(X11 REQUIRED)
     find_package(EGL REQUIRED)
 

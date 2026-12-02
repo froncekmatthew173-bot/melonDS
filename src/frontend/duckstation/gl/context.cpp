@@ -10,7 +10,7 @@ Log_SetChannel(GL::Context);
 #include "context_wgl.h"
 #elif defined(__APPLE__)
 #include "context_agl.h"
-#else
+#elif !defined(__ANDROID__)
 #ifdef WAYLAND_ENABLED
 #include "context_egl_wayland.h"
 #endif
@@ -68,7 +68,7 @@ std::unique_ptr<GL::Context> Context::Create(const WindowInfo& wi, const Version
   context = ContextWGL::Create(wi, versions_to_try, num_versions_to_try);
 #elif defined(__APPLE__)
   context = ContextAGL::Create(wi, versions_to_try, num_versions_to_try);
-#else
+#elif !defined(__ANDROID__)
   if (wi.type == WindowInfo::Type::X11)
   {
     const char* use_egl_x11 = std::getenv("USE_EGL_X11");
