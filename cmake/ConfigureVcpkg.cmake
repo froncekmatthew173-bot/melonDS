@@ -136,6 +136,21 @@ if (USE_RECOMMENDED_TRIPLETS)
         set(_WANTED_TRIPLET "${VCPKG_TARGET_TRIPLET}")
     endif()
 
+    if (CMAKE_SYSTEM_NAME STREQUAL "iOS")
+        if (NOT VCPKG_HOST_TRIPLET)
+            if (_HOST_PROCESSOR STREQUAL "arm64")
+                set(_VCPKG_HOST_TRIPLET arm64-osx)
+            else()
+                set(_VCPKG_HOST_TRIPLET x64-osx)
+            endif()
+            set(VCPKG_HOST_TRIPLET "${_VCPKG_HOST_TRIPLET}" CACHE STRING
+                "Host triplet to use for vcpkg" FORCE)
+        endif()
+        set(PKG_CONFIG_EXECUTABLE
+            "${CMAKE_BINARY_DIR}/vcpkg_installed/${VCPKG_HOST_TRIPLET}/tools/pkgconf/pkgconf"
+            CACHE FILEPATH "Host pkgconf executable" FORCE)
+    endif()
+
     if (APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
         if (_HOST_PROCESSOR MATCHES arm64)
             if (_WANTED_TRIPLET MATCHES "^arm64-osx-")
